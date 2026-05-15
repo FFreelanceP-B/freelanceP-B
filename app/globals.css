@@ -1,26 +1,316 @@
 @import "tailwindcss";
 
+/* ========================================
+   DESIGN SYSTEM — Cinematic Dark Portfolio
+   ======================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #000000;
+  --foreground: #ededed;
+  --crimson: #DC143C;
+  --crimson-dark: #8B0000;
+  --crimson-light: #FF1744;
+  --crimson-glow: rgba(220, 20, 60, 0.4);
+  --obsidian: #0a0a0a;
+  --obsidian-light: #141414;
+  --obsidian-medium: #1a1a1a;
+  --glass-bg: rgba(20, 20, 20, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --text-muted: #888888;
+  --text-secondary: #aaaaaa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-crimson: var(--crimson);
+  --color-crimson-dark: var(--crimson-dark);
+  --color-crimson-light: var(--crimson-light);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-light: var(--obsidian-light);
+  --color-obsidian-medium: var(--obsidian-medium);
+  --font-sans: var(--font-outfit);
+  --font-mono: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ===== GLOBAL STYLES ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
-  background: var(--background);
+  background: #000000;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ===== CUSTOM SCROLLBAR ===== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--crimson-dark);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--crimson);
+}
+
+/* ===== SELECTION ===== */
+::selection {
+  background: var(--crimson);
+  color: white;
+}
+
+/* ===== GLASSMORPHISM ===== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-strong {
+  background: rgba(20, 20, 20, 0.8);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ===== CINEMATIC TEXT GLOW ===== */
+.text-glow {
+  text-shadow: 0 0 40px var(--crimson-glow), 0 0 80px rgba(220, 20, 60, 0.2);
+}
+
+.text-glow-subtle {
+  text-shadow: 0 0 20px rgba(220, 20, 60, 0.3);
+}
+
+/* ===== RED GLOW EFFECTS ===== */
+.glow-border {
+  box-shadow: 0 0 15px rgba(220, 20, 60, 0.3), inset 0 0 15px rgba(220, 20, 60, 0.05);
+}
+
+.glow-border-hover:hover {
+  box-shadow: 0 0 25px rgba(220, 20, 60, 0.5), 0 0 50px rgba(220, 20, 60, 0.2), inset 0 0 20px rgba(220, 20, 60, 0.1);
+}
+
+/* ===== SMOKE ANIMATION ===== */
+@keyframes smoke-drift {
+  0% {
+    transform: translateX(0) translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.08;
+  }
+  100% {
+    transform: translateX(100px) translateY(-200px) scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes smoke-drift-reverse {
+  0% {
+    transform: translateX(0) translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.06;
+  }
+  100% {
+    transform: translateX(-80px) translateY(-180px) scale(2);
+    opacity: 0;
+  }
+}
+
+/* ===== FLOATING ANIMATION ===== */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-30px) rotate(2deg);
+  }
+}
+
+/* ===== GLOW PULSE ===== */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(220, 20, 60, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(220, 20, 60, 0.6), 0 0 60px rgba(220, 20, 60, 0.3);
+  }
+}
+
+@keyframes red-line-glow {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ===== PARTICLE FLOAT ===== */
+@keyframes particle-float {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10vh) translateX(50px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ===== BOUNCE SCROLL INDICATOR ===== */
+@keyframes scroll-bounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(10px);
+    opacity: 1;
+  }
+}
+
+/* ===== GRADIENT ANIMATION ===== */
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ===== CINEMATIC LINE ===== */
+.animated-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--crimson), var(--crimson-light), var(--crimson), transparent);
+  background-size: 200% 100%;
+  animation: red-line-glow 3s ease-in-out infinite;
+}
+
+/* ===== SMOKE ELEMENT ===== */
+.smoke-element {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.smoke-element-1 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(100, 100, 100, 0.15) 0%, transparent 70%);
+  animation: smoke-drift 12s ease-in-out infinite;
+}
+
+.smoke-element-2 {
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(80, 80, 80, 0.1) 0%, transparent 70%);
+  animation: smoke-drift-reverse 15s ease-in-out infinite;
+  animation-delay: 3s;
+}
+
+.smoke-element-3 {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(220, 20, 60, 0.08) 0%, transparent 70%);
+  animation: smoke-drift 18s ease-in-out infinite;
+  animation-delay: 6s;
+}
+
+/* ===== SECTION STYLES ===== */
+section {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== INPUT STYLES ===== */
+.form-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px 0;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 1rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.form-input:focus {
+  border-bottom-color: var(--crimson);
+  box-shadow: 0 1px 0 0 var(--crimson);
+}
+
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ===== RESPONSIVE CONTAINER ===== */
+.container-custom {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (min-width: 768px) {
+  .container-custom {
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-custom {
+    padding: 0 64px;
+  }
 }
