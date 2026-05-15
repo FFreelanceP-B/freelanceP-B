@@ -7,7 +7,7 @@ import SmokeEffect from './SmokeEffect';
 export default function FrameToVideo() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const isInView = useInView(sectionRef, { once: false, margin: '-50px' });
   const [currentFrame, setCurrentFrame] = useState(0);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const animFrameRef = useRef<number>(0);
@@ -25,9 +25,8 @@ export default function FrameToVideo() {
     const x = (canvas.width - img.width * scale) / 2;
     const y = (canvas.height - img.height * scale) / 2;
 
-    ctx.globalAlpha = 0.95;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-    ctx.globalAlpha = 1;
   }, []);
 
   useEffect(() => {
@@ -37,7 +36,6 @@ export default function FrameToVideo() {
     canvas.width = 1920;
     canvas.height = 1080;
 
-    // Preload
     const images: HTMLImageElement[] = [];
     for (let i = 1; i <= frameCount; i++) {
       const img = new Image();
@@ -46,19 +44,13 @@ export default function FrameToVideo() {
     }
     imagesRef.current = images;
 
-    // Auto-play animation
     let frame = 0;
     let lastTime = 0;
-    const fps = 12;
+    const fps = 14;
     const interval = 1000 / fps;
 
     const autoPlay = (time: number) => {
-      if (!isInView) {
-        animFrameRef.current = requestAnimationFrame(autoPlay);
-        return;
-      }
-
-      if (time - lastTime >= interval) {
+      if (isInView && time - lastTime >= interval) {
         lastTime = time;
         drawFrame(frame);
         setCurrentFrame(frame);
@@ -68,7 +60,6 @@ export default function FrameToVideo() {
     };
 
     animFrameRef.current = requestAnimationFrame(autoPlay);
-
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [isInView, drawFrame]);
 
@@ -76,99 +67,124 @@ export default function FrameToVideo() {
     <section
       id="showreel"
       ref={sectionRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black py-32"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#050505] py-32"
     >
-      {/* Canvas background */}
+      {/* Canvas background — MORE VISIBLE */}
       <div className="absolute inset-0">
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-cover opacity-40"
-          style={{ filter: 'blur(2px)' }}
+          className="w-full h-full object-cover"
+          style={{ opacity: 0.55 }}
         />
-        {/* Motion blur overlay */}
-        <div className="absolute inset-0 bg-black/50" />
+        {/* Lighter overlay — let silhouette show through */}
+        <div className="absolute inset-0 bg-black/25" />
       </div>
 
       {/* Smoke */}
       <SmokeEffect />
 
-      {/* Red ambient */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(220,20,60,0.08)_0%,_transparent_60%)]" />
+      {/* Red neon ambient — stronger */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,0,60,0.1)_0%,_transparent_55%)]" />
+
+      {/* Animated lightning flashes */}
+      <motion.div
+        animate={{ opacity: [0, 0, 0.08, 0, 0, 0, 0.05, 0] }}
+        transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+        className="absolute inset-0 bg-white pointer-events-none"
+      />
 
       {/* Content */}
       <div className="container-custom relative z-10">
         <motion.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 1.5 }}
+          transition={{ duration: 1 }}
           className="text-center"
         >
-          <span className="text-xs uppercase tracking-[0.3em] text-crimson mb-6 inline-block">Our Signature Process</span>
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="w-8 h-[1px] bg-[var(--crimson)]" />
+            <span className="text-[11px] uppercase tracking-[0.3em] text-[var(--crimson)] font-medium">Our Signature Process</span>
+            <div className="w-8 h-[1px] bg-[var(--crimson)]" />
+          </div>
 
-          <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 text-glow leading-tight">
+          <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-7 text-glow leading-tight">
             Turning Static Frames
             <br />
-            <span className="text-crimson">Into Living Visual Stories</span>
+            <span className="text-[var(--crimson)]">Into Living Visual Stories</span>
           </h2>
 
-          <p className="text-[var(--text-muted)] max-w-2xl mx-auto text-base md:text-lg mb-12">
+          <p className="text-[var(--text-secondary)] max-w-2xl mx-auto text-[15px] md:text-base leading-relaxed mb-14">
             Our proprietary frame-to-video pipeline transforms individual frames into fluid, cinematic animations with smooth interpolation, motion blur, and dramatic transitions.
           </p>
 
-          {/* Frame counter */}
-          <div className="flex items-center justify-center gap-12 mb-12">
+          {/* Stats row */}
+          <div className="flex items-center justify-center gap-16 mb-14">
             <div className="text-center">
-              <div className="text-3xl font-bold text-white">{currentFrame + 1}</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-1">Current Frame</div>
+              <div className="text-4xl font-bold text-white" style={{ animation: 'flicker 4s ease-in-out infinite' }}>{currentFrame + 1}</div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-2 font-medium">Current Frame</div>
             </div>
-            <div className="w-[1px] h-12 bg-white/10" />
+            <div className="w-[1px] h-14 bg-white/[0.08]" />
             <div className="text-center">
-              <div className="text-3xl font-bold text-crimson">{frameCount}</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-1">Total Frames</div>
+              <div className="text-4xl font-bold text-[var(--crimson)]">{frameCount}</div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-2 font-medium">Total Frames</div>
             </div>
-            <div className="w-[1px] h-12 bg-white/10" />
+            <div className="w-[1px] h-14 bg-white/[0.08]" />
             <div className="text-center">
-              <div className="text-3xl font-bold text-white">12</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-1">FPS Output</div>
+              <div className="text-4xl font-bold text-white">14</div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] mt-2 font-medium">FPS Output</div>
             </div>
           </div>
 
-          {/* Frame strip preview */}
-          <div className="relative overflow-hidden rounded-lg glass p-4 max-w-4xl mx-auto">
-            <div className="flex gap-2 overflow-hidden">
-              {Array.from({ length: 12 }, (_, i) => (
-                <div
-                  key={i}
-                  className={`flex-shrink-0 w-24 h-14 rounded overflow-hidden transition-all duration-300 ${
-                    Math.floor(currentFrame / 5) === i
-                      ? 'ring-2 ring-crimson scale-105'
-                      : 'opacity-50'
-                  }`}
-                >
-                  <div className={`w-full h-full bg-gradient-to-br ${
-                    i % 3 === 0 ? 'from-red-900/60 to-black' :
-                    i % 3 === 1 ? 'from-gray-800 to-red-950/40' :
-                    'from-crimson-dark/30 to-black'
-                  }`} />
-                </div>
-              ))}
-            </div>
+          {/* Timeline progress */}
+          <div className="max-w-3xl mx-auto">
+            <div className="glass-card rounded-xl p-6">
+              {/* Frame strip */}
+              <div className="flex gap-1.5 overflow-hidden mb-4">
+                {Array.from({ length: 15 }, (_, i) => {
+                  const isActive = Math.floor(currentFrame / 4) === i;
+                  return (
+                    <div
+                      key={i}
+                      className={`flex-shrink-0 w-16 h-9 rounded transition-all duration-300 ${
+                        isActive
+                          ? 'ring-1 ring-[var(--crimson)] scale-110 shadow-[0_0_15px_rgba(255,0,60,0.3)]'
+                          : 'opacity-40 hover:opacity-60'
+                      }`}
+                    >
+                      <div className={`w-full h-full rounded bg-gradient-to-br ${
+                        i % 4 === 0 ? 'from-red-900/50 to-black' :
+                        i % 4 === 1 ? 'from-gray-800/80 to-red-950/30' :
+                        i % 4 === 2 ? 'from-[var(--crimson-dark)]/25 to-black' :
+                        'from-gray-900 to-red-900/20'
+                      }`} />
+                    </div>
+                  );
+                })}
+              </div>
 
-            {/* Progress bar */}
-            <div className="mt-3 h-[2px] bg-white/5 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-crimson"
-                style={{ width: `${((currentFrame + 1) / frameCount) * 100}%` }}
-                transition={{ duration: 0.1 }}
-              />
+              {/* Progress bar */}
+              <div className="h-[3px] bg-white/[0.05] rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--crimson-dark)] via-[var(--crimson)] to-[var(--crimson-light)]"
+                  style={{ width: `${((currentFrame + 1) / frameCount) * 100}%` }}
+                  transition={{ duration: 0.08 }}
+                />
+              </div>
+
+              {/* Time markers */}
+              <div className="flex justify-between mt-2">
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">00:00</span>
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">00:{String(Math.floor((currentFrame / 14) * 10)).padStart(2, '0')}</span>
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">00:04</span>
+              </div>
             </div>
           </div>
         </motion.div>
       </div>
 
-      {/* Cinematic bars */}
-      <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-black to-transparent z-20" />
-      <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black to-transparent z-20" />
+      {/* Cinematic letterbox bars */}
+      <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-[#050505] to-transparent z-20" />
+      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#050505] to-transparent z-20" />
     </section>
   );
 }

@@ -7,10 +7,12 @@ import FrameToVideo from '@/components/FrameToVideo';
 import Testimonials from '@/components/Testimonials';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import MouseFollowLight from '@/components/MouseFollowLight';
 
 export default function Home() {
   return (
     <main>
+      <MouseFollowLight />
       <Navigation />
       <Hero />
       <About />

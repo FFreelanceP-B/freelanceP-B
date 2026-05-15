@@ -10,10 +10,10 @@ interface AnimatedCounterProps {
   label: string;
 }
 
-export default function AnimatedCounter({ target, suffix = '+', duration = 2, label }: AnimatedCounterProps) {
+export default function AnimatedCounter({ target, suffix = '+', duration = 2.5, label }: AnimatedCounterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
   const [hasAnimated, setHasAnimated] = useState(false);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function AnimatedCounter({ target, suffix = '+', duration = 2, la
       setHasAnimated(true);
       animate(0, target, {
         duration,
-        ease: 'easeOut',
+        ease: [0.23, 1, 0.32, 1],
         onUpdate: (value) => {
           if (numberRef.current) {
             numberRef.current.textContent = Math.floor(value).toString();
@@ -32,12 +32,12 @@ export default function AnimatedCounter({ target, suffix = '+', duration = 2, la
   }, [isInView, hasAnimated, target, duration]);
 
   return (
-    <div ref={ref} className="text-center">
-      <div className="text-4xl md:text-5xl font-bold text-white mb-2">
-        <span ref={numberRef}>0</span>
-        <span className="text-crimson">{suffix}</span>
+    <div ref={ref} className="text-center group">
+      <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2.5 tracking-tight">
+        <span ref={numberRef} className="tabular-nums">0</span>
+        <span className="text-[var(--crimson)] ml-0.5">{suffix}</span>
       </div>
-      <div className="text-sm uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</div>
+      <div className="text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] font-medium leading-tight">{label}</div>
     </div>
   );
 }

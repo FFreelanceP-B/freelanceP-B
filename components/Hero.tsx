@@ -13,9 +13,9 @@ export default function Hero() {
     offset: ['start start', 'end start'],
   });
 
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, 100]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.2]);
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
 
   const handleNavClick = (href: string) => {
     const el = document.querySelector(href);
@@ -28,17 +28,18 @@ export default function Hero() {
       ref={sectionRef}
       className="relative w-full h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Scroll-driven frame background */}
+      {/* Scroll-driven frame background — REDUCED overlay */}
       <motion.div className="absolute inset-0" style={{ scale }}>
         <ScrollFrameCanvas
           frameCount={60}
           framePath="/frames/frame-"
         />
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/50" />
-        {/* Red ambient glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(220,20,60,0.15)_0%,_transparent_70%)]" />
+        {/* Lighter overlay — let the frames show through */}
+        <div className="absolute inset-0 bg-black/30" />
       </motion.div>
+
+      {/* Red spotlight glow behind title */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[radial-gradient(ellipse,_rgba(255,0,60,0.12)_0%,_transparent_60%)]" style={{ zIndex: 2 }} />
 
       {/* Smoke effects */}
       <SmokeEffect />
@@ -46,44 +47,52 @@ export default function Hero() {
       {/* Particle overlay */}
       <ParticleCanvas />
 
-      {/* Dramatic vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.8)_100%)]" style={{ zIndex: 2 }} />
+      {/* Softer vignette — not too dark */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_40%,_rgba(5,5,5,0.7)_100%)]" style={{ zIndex: 2 }} />
 
       {/* Content */}
       <motion.div
-        className="relative z-10 text-center px-6"
+        className="relative z-10 text-center px-6 max-w-5xl mx-auto"
         style={{ opacity, y }}
       >
+        {/* Decorative top line */}
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: 60 }}
+          transition={{ duration: 1.2, delay: 0.6, ease: 'easeOut' }}
+          className="h-[1px] bg-[var(--crimson)] mx-auto mb-8"
+        />
+
         {/* Subtitle above */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="mb-6"
+          initial={{ opacity: 0, y: 15, filter: 'blur(10px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="mb-8"
         >
-          <span className="text-xs md:text-sm uppercase tracking-[0.4em] text-crimson font-light">
+          <span className="text-[11px] md:text-xs uppercase tracking-[0.5em] text-[var(--crimson)] font-medium">
             ✦ Creative Digital Studio ✦
           </span>
         </motion.div>
 
         {/* Main title */}
         <motion.h1
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.2, delay: 1.0, ease: 'easeOut' }}
-          className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-bold uppercase tracking-[0.1em] text-white text-glow leading-[0.95]"
+          initial={{ opacity: 0, y: 50, filter: 'blur(15px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1, delay: 1.0, ease: [0.23, 1, 0.32, 1] }}
+          className="text-[3.5rem] md:text-[5.5rem] lg:text-[7rem] xl:text-[8.5rem] font-bold uppercase tracking-[0.04em] text-white text-glow leading-[0.9]"
         >
-          Pranav <span className="text-crimson">&</span>
+          Pranav <span className="text-[var(--crimson)]">&amp;</span>
           <br />
           Basavraj
         </motion.h1>
 
         {/* Role */}
         <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.4 }}
-          className="mt-6 text-sm md:text-base uppercase tracking-[0.3em] text-[var(--text-secondary)] font-light"
+          initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.8, delay: 1.5 }}
+          className="mt-8 text-[13px] md:text-[15px] uppercase tracking-[0.35em] text-[var(--text-secondary)] font-light"
         >
           Freelance Web Designers
         </motion.h2>
@@ -92,28 +101,28 @@ export default function Hero() {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.5, delay: 1.8 }}
-          className="mt-4 text-base md:text-lg text-[var(--text-muted)] max-w-xl mx-auto font-light italic"
+          transition={{ duration: 1.2, delay: 1.9 }}
+          className="mt-5 text-base md:text-lg text-[var(--text-muted)] max-w-2xl mx-auto font-light leading-relaxed"
         >
           &ldquo;Transforming Ideas Into Cinematic Digital Experiences&rdquo;
         </motion.p>
 
-        {/* CTA Buttons */}
+        {/* CTA Buttons — bigger and better spaced */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 2.2 }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+          transition={{ duration: 0.8, delay: 2.3 }}
+          className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-5"
         >
           <button
             onClick={() => handleNavClick('#portfolio')}
-            className="px-8 py-3.5 bg-crimson text-white text-sm uppercase tracking-[0.2em] hover:bg-crimson-light transition-all duration-300 glow-border-hover min-w-[200px]"
+            className="btn-primary min-w-[220px]"
           >
-            View Portfolio
+            <span>View Portfolio</span>
           </button>
           <button
             onClick={() => handleNavClick('#contact')}
-            className="px-8 py-3.5 border border-white/20 text-white text-sm uppercase tracking-[0.2em] hover:border-crimson hover:text-crimson transition-all duration-300 min-w-[200px]"
+            className="btn-secondary min-w-[220px]"
           >
             Hire Us
           </button>
@@ -124,11 +133,17 @@ export default function Hero() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 3, duration: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        transition={{ delay: 3.2, duration: 1 }}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3"
       >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-[var(--text-muted)]">Scroll</span>
-        <div className="w-[1px] h-8 bg-gradient-to-b from-crimson to-transparent" style={{ animation: 'scroll-bounce 2s ease-in-out infinite' }} />
+        <span className="text-[10px] uppercase tracking-[0.35em] text-[var(--text-muted)] font-light">Scroll</span>
+        <div className="w-5 h-8 border border-white/15 rounded-full flex justify-center pt-1.5">
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-1 h-1.5 bg-[var(--crimson)] rounded-full"
+          />
+        </div>
       </motion.div>
     </section>
   );
